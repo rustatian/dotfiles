@@ -3,6 +3,7 @@ luasnip.config.setup({
 	history = true,
 	updateevents = "TextChanged,TextChangedI",
 })
+require("luasnip.loaders.from_vscode").lazy_load()
 require("blink.cmp").setup({
 	enabled = function() return not vim.tbl_contains({ "markdown" }, vim.bo.filetype) end,
 	cmdline = { enabled = false },

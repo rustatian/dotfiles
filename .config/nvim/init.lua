@@ -1,8 +1,12 @@
 local set = vim.opt
 
--- Use dedicated Python 3.13 venv for Neovim plugins (some require Python <= 3.13)
-vim.g.python3_host_prog = vim.fn.stdpath("config") .. "/.venv/bin/python"
-set.runtimepath:append(os.getenv("HOME") .. "/.config/treesitter")
+-- Use the Neovim Python 3.13 venv when present on this host.
+local venv_python = vim.fn.stdpath("config") .. "/.venv/bin/python"
+if vim.uv.fs_stat(venv_python) then
+	vim.g.python3_host_prog = venv_python
+else
+	vim.g.loaded_python3_provider = 0
+end
 
 vim.g.mapleader = ";"
 vim.g.maplocalleader = "\\"
@@ -38,8 +42,8 @@ set.termguicolors = true
 -- Preview substitutions live, as you type!
 set.inccommand = "split"
 
--- zig
-vim.g.zig_fmt_autosave = true
+-- Disable zig.vim format-on-save so conform.nvim formats Zig files once via zls.
+vim.g.zig_fmt_autosave = 0
 
 -- splits
 set.splitright = true
@@ -50,7 +54,6 @@ set.list = true
 -- set.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 set.listchars = set.listchars + "space:·"
 
-set.encoding = "UTF-8"
 set.mouse = "a"
 set.number = true
 set.relativenumber = true
@@ -73,26 +76,16 @@ set_cursorline("WinLeave", false)
 set_cursorline("WinEnter", true)
 set_cursorline("FileType", false, "TelescopePrompt")
 
--- Disable built-in LSP keymaps that conflict with Telescope mappings
-vim.api.nvim_create_autocmd("LspAttach", {
-	group = vim.api.nvim_create_augroup("DisableBuiltinLspMaps", { clear = true }),
-	callback = function(args)
-		local del = function(key)
-			pcall(vim.keymap.del, "n", key, { buffer = args.buf })
-		end
-		del("grn") -- rename (we use <leader>rn)
-		del("gra") -- code action (we use <leader>ca)
-		del("grr") -- references (we use gr with Telescope)
-		del("gri") -- implementation (we use gI with Telescope)
-		del("grt") -- type definition (we use <leader>D with Telescope)
-	end,
-})
+-- Delete built-in global LSP keymaps that conflict with Telescope mappings.
+for _, key in ipairs({ "grn", "gra", "grr", "gri", "grt", "grx" }) do
+	pcall(vim.keymap.del, "n", key)
+end
+pcall(vim.keymap.del, "x", "gra")
 
 ----------
 -- TABS --
 ----------
 set.autoindent = true
-set.cindent = true
 set.wrap = true
 set.tabstop = 4
 set.shiftwidth = 4

@@ -4,6 +4,7 @@ return {
 	----------
 	{
 		"folke/lazydev.nvim",
+		ft = "lua",
 		opts = {
 			library = { "nvim-dap-ui" },
 		},
@@ -27,7 +28,7 @@ return {
 	---------
 	{
 		"p00f/clangd_extensions.nvim",
-		lazy = true,
+		ft = { "c", "cpp", "objc", "objcpp", "cuda" },
 		opts = {
 			inlay_hints = {
 				inline = false,
@@ -66,14 +67,9 @@ return {
 	-- GUI enhancements --
 	-----------------------
 	{
-		"catppuccin/nvim",
-		name = "catppuccin",
+		"ellisonleao/gruvbox.nvim",
 		lazy = false,
 		priority = 1000,
-	},
-	{
-		"stevearc/dressing.nvim",
-		opts = {},
 	},
 	{
 		"folke/todo-comments.nvim",
@@ -90,16 +86,10 @@ return {
 		version = "*",
 		dependencies = {
 			"SmiteshP/nvim-navic",
-			"nvim-tree/nvim-web-devicons", -- optional dependency
 		},
 	},
 	{
 		"j-hui/fidget.nvim",
-	},
-
-	{
-		"nvim-tree/nvim-web-devicons",
-		enabled = true,
 	},
 	{
 		"nvim-treesitter/nvim-treesitter",
@@ -113,18 +103,18 @@ return {
 		"stevearc/conform.nvim",
 	},
 	--------------
-	-- Snippers --
+	-- Snippets --
 	--------------
 	{
 		"L3MON4D3/LuaSnip",
 		version = "v2.*",
+		dependencies = { "rafamadriz/friendly-snippets" },
 	},
-	"rafamadriz/friendly-snippets",
 	"github/copilot.vim",
 
-	-------------------
-	-- Autocopletion --
-	-------------------
+	--------------------
+	-- Autocompletion --
+	--------------------
 	{
 		"saghen/blink.cmp",
 		version = "1.*",
@@ -138,13 +128,13 @@ return {
 	--- LSP configuration ---
 	-------------------------
 	{
-		"williamboman/mason.nvim",
-		build = ":MasonUpdate", -- :MasonUpdate updates registry contents
+		"mason-org/mason.nvim",
+		build = ":MasonUpdate",
 	},
 	{
 		"neovim/nvim-lspconfig",
 	},
-	"williamboman/mason-lspconfig.nvim",
+	"mason-org/mason-lspconfig.nvim",
 
 	-------------------
 	--  Diagnostic   --
@@ -160,47 +150,117 @@ return {
 	-----------
 	{
 		"mfussenegger/nvim-dap",
-	},
-	{
-		"rcarriga/nvim-dap-ui",
-		dependencies = { "mfussenegger/nvim-dap", "nvim-neotest/nvim-nio" },
-	},
-	{
-		"theHamsta/nvim-dap-virtual-text",
-	},
-	{
-		"jay-babu/mason-nvim-dap.nvim",
-		dependencies = { "williamboman/mason.nvim", "mfussenegger/nvim-dap" },
+		dependencies = {
+			{
+				"rcarriga/nvim-dap-ui",
+				dependencies = { "nvim-neotest/nvim-nio" },
+			},
+			"theHamsta/nvim-dap-virtual-text",
+			{
+				"jay-babu/mason-nvim-dap.nvim",
+				dependencies = { "mason-org/mason.nvim" },
+			},
+		},
+		keys = {
+			{ "<leader>dc", function() require("dap").continue() end, desc = "DAP: [D]ebug [C]ontinue/Start" },
+			{ "<leader>dx", function() require("dap").terminate() end, desc = "DAP: [D]ebug E[x]it/Terminate" },
+			{ "<leader>dr", function() require("dap").repl.toggle() end, desc = "DAP: [D]ebug [R]EPL Toggle" },
+			{ "<leader>dl", function() require("dap").run_last() end, desc = "DAP: [D]ebug Run [L]ast" },
+			{ "<leader>db", function() require("dap").toggle_breakpoint() end, desc = "DAP: [D]ebug [B]reakpoint Toggle" },
+			{
+				"<leader>dB",
+				function() require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: ")) end,
+				desc = "DAP: [D]ebug [B]reakpoint Conditional",
+			},
+			{
+				"<leader>dp",
+				function() require("dap").set_breakpoint(nil, nil, vim.fn.input("Log point message: ")) end,
+				desc = "DAP: [D]ebug Log [P]oint",
+			},
+			{ "<leader>do", function() require("dap").step_over() end, desc = "DAP: [D]ebug Step [O]ver" },
+			{ "<leader>di", function() require("dap").step_into() end, desc = "DAP: [D]ebug Step [I]nto" },
+			{ "<leader>dO", function() require("dap").step_out() end, desc = "DAP: [D]ebug Step [O]ut" },
+			{ "<leader>du", function() require("dapui").toggle() end, desc = "DAP: [D]ebug [U]I Toggle" },
+			{ "<leader>de", function() require("dapui").eval() end, desc = "DAP: [D]ebug [E]val Expression" },
+			{ "<leader>dh", function() require("dap.ui.widgets").hover() end, desc = "DAP: [D]ebug [H]over" },
+			{
+				"<leader>df",
+				function()
+					local widgets = require("dap.ui.widgets")
+					widgets.centered_float(widgets.frames)
+				end,
+				desc = "DAP: [D]ebug [F]rames",
+			},
+			{
+				"<leader>ds",
+				function()
+					local widgets = require("dap.ui.widgets")
+					widgets.centered_float(widgets.scopes)
+				end,
+				desc = "DAP: [D]ebug [S]copes",
+			},
+			{
+				"<leader>dt",
+				function()
+					local ft = vim.bo.filetype
+					if ft == "go" then
+						require("dap-go").debug_test()
+					elseif ft == "python" then
+						require("dap-python").test_method()
+					else
+						vim.notify("Test debugging not supported for " .. ft, vim.log.levels.WARN)
+					end
+				end,
+				desc = "DAP: [D]ebug [T]est Nearest",
+			},
+			{
+				"<leader>dT",
+				function()
+					local ft = vim.bo.filetype
+					if ft == "go" then
+						require("dap-go").debug_last_test()
+					elseif ft == "python" then
+						require("dap-python").test_class()
+					else
+						vim.notify("Test debugging not supported for " .. ft, vim.log.levels.WARN)
+					end
+				end,
+				desc = "DAP: [D]ebug [T]est Last/Class",
+			},
+		},
+		config = function()
+			require("custom.dap").setup()
+		end,
 	},
 	{
 		"leoluz/nvim-dap-go",
 		ft = "go",
+		dependencies = { "mfussenegger/nvim-dap" },
+		config = true,
 	},
 	{
 		"mfussenegger/nvim-dap-python",
 		ft = "python",
+		dependencies = { "mfussenegger/nvim-dap" },
+		config = function()
+			require("dap-python").setup("uv")
+		end,
 	},
 
-	{ -- Useful plugin to show you pending keybinds.
+	{
 		"folke/which-key.nvim",
-		event = "VimEnter", -- Sets the loading event to 'VimEnter'
-		config = function() -- This is the function that runs, AFTER loading
+		event = "VimEnter",
+		config = function()
 			require("which-key").setup()
-
-			-- Document existing key chains
 			require("which-key").add({
 				{ "<leader>c", group = "[C]ode" },
-				{ "<leader>c_", hidden = true },
+				{ "<leader>d", group = "[D]ebug" },
 				{ "<leader>h", group = "[H]unk (Git)" },
-				{ "<leader>h_", hidden = true },
 				{ "<leader>r", group = "[R]ename" },
-				{ "<leader>r_", hidden = true },
 				{ "<leader>s", group = "[S]earch" },
-				{ "<leader>s_", hidden = true },
 				{ "<leader>t", group = "[T]oggle" },
-				{ "<leader>t_", hidden = true },
 				{ "<leader>w", group = "[W]orkspace" },
-				{ "<leader>w_", hidden = true },
+				{ "<leader>x", group = "Trouble" },
 			})
 		end,
 	},
@@ -221,7 +281,6 @@ return {
 
 	{
 		"nvim-tree/nvim-tree.lua",
-		dependencies = "nvim-tree/nvim-web-devicons",
 	},
 
 	-----------
@@ -241,20 +300,25 @@ return {
 	{
 		"lewis6991/gitsigns.nvim",
 		event = { "BufReadPre", "BufNewFile" },
+		config = function()
+			require("custom.git").setup()
+		end,
 	},
 
 	{
 		"lukas-reineke/indent-blankline.nvim",
 		main = "ibl",
 		config = function()
-			-- Define the highlight before ibl.setup() validates it
-			-- (links to the built-in Whitespace group).
-			vim.api.nvim_set_hl(0, "IndentBlanklineChar", { link = "Whitespace" })
+			-- Link the group on each ColorScheme event because themes clear highlights.
+			local hooks = require("ibl.hooks")
+			hooks.register(hooks.type.HIGHLIGHT_SETUP, function()
+				vim.api.nvim_set_hl(0, "IndentBlanklineChar", { link = "Whitespace" })
+			end)
 
 			require("ibl").setup({
 				indent = {
 					highlight = {
-						"WhiteSpace",
+						"Whitespace",
 					},
 					char = "┊",
 				},
@@ -280,26 +344,29 @@ return {
 			require("Comment").setup()
 		end,
 	},
-	{ -- Collection of various small independent plugins/modules
-		"echasnovski/mini.nvim",
+	{
+		"nvim-mini/mini.nvim",
 		version = "*",
+		lazy = false,
 		config = function()
-			-- Better Around/Inside textobjects
-			--
-			-- Examples:
-			--  - va)  - [V]isually select [A]round [)]paren
-			--  - yinq - [Y]ank [I]nside [N]ext [']quote
-			--  - ci'  - [C]hange [I]nside [']quote
-			require("mini.ai").setup({ n_lines = 500 })
+			require("mini.icons").setup({
+				default = {
+					file = { glyph = "󰈤" },
+				},
+				file = {
+					[".gitignore"] = { glyph = "", hl = "MiniIconsRed" },
+				},
+				extension = {
+					lua = { hl = "Special" },
+					log = { glyph = "", hl = "MiniIconsGreen" },
+				},
+			})
+			MiniIcons.mock_nvim_web_devicons()
 
-			-- Add/delete/replace surroundings (brackets, quotes, etc.)
-			--
-			-- - saiw) - [S]urround [A]dd [I]nner [W]ord [)]Paren
-			-- - sd'   - [S]urround [D]elete [']quotes
-			-- - sr)'  - [S]urround [R]eplace [)] [']
+			require("mini.ai").setup({ n_lines = 500 })
 			require("mini.surround").setup()
 
-			-- mini statusline: https://github.com/echasnovski/mini.nvim/blob/main/readmes/mini-statusline.md
+			-- https://github.com/nvim-mini/mini.nvim/blob/main/readmes/mini-statusline.md
 			require("mini.statusline").setup({
 				content = {
 					active = function()
@@ -313,8 +380,7 @@ return {
 						local location      = MiniStatusline.section_location({ trunc_width = 75 })
 						local search        = MiniStatusline.section_searchcount({ trunc_width = 75 })
 
-						-- Prepend file icon from nvim-web-devicons to filename
-						local icon = require("nvim-web-devicons").get_icon(vim.fn.expand("%:t")) or ""
+						local icon = MiniIcons.get("file", vim.fn.expand("%:t")) or ""
 						if icon ~= "" then
 							filename = icon .. " " .. filename
 						end

@@ -26,7 +26,6 @@ local servers = {
 	"ruff",
 	"rust_analyzer",
 	"sqlls",
-	"stylelint_lsp",
 	"systemd_lsp",
 	"terraformls",
 	"ts_ls",
@@ -48,3 +47,14 @@ require("mason-lspconfig").setup({
 	ensure_installed = servers,
 	automatic_enable = false,
 })
+
+-- Install directly via mason-registry because mason-lspconfig maps stylelint_lsp to the deprecated stylelint-lsp package.
+local registry = require("mason-registry")
+if not registry.is_installed("stylelint-language-server") then
+	registry.refresh(function()
+		local ok, pkg = pcall(registry.get_package, "stylelint-language-server")
+		if ok and not pkg:is_installed() and not pkg:is_installing() then
+			pkg:install()
+		end
+	end)
+end
