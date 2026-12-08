@@ -57,6 +57,41 @@ set.listchars = set.listchars + "space:·"
 set.mouse = "a"
 set.number = true
 set.relativenumber = true
+
+-- Use OSC 52 copy with local register paste on headless Linux.
+if
+	vim.uv.os_uname().sysname == "Linux"
+	and (vim.env.WAYLAND_DISPLAY or "") == ""
+	and (vim.env.DISPLAY or "") == ""
+	and (vim.env.TMUX or "") == ""
+then
+	local osc52 = require("vim.ui.clipboard.osc52")
+	local function paste()
+		local rt = vim.fn.getregtype('"')
+		if rt == "" then
+			return { {}, "" }
+		end
+		if rt:sub(1, 1) == "\022" then
+			rt = "b"
+		end
+		local lines = vim.fn.getreg('"', 1, true)
+		if rt == "V" or rt == "b" then
+			lines[#lines + 1] = ""
+		end
+		return { lines, rt }
+	end
+	vim.g.clipboard = {
+		name = "OSC 52",
+		copy = {
+			["+"] = osc52.copy("+"),
+			["*"] = osc52.copy("*"),
+		},
+		paste = {
+			["+"] = paste,
+			["*"] = paste,
+		},
+	}
+end
 set.clipboard = "unnamedplus"
 
 set.showmatch = true
