@@ -110,7 +110,6 @@ return {
 		version = "v2.*",
 		dependencies = { "rafamadriz/friendly-snippets" },
 	},
-	"github/copilot.vim",
 
 	--------------------
 	-- Autocompletion --

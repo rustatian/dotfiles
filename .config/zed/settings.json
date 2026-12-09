@@ -215,17 +215,6 @@
 	"soft_wrap": "none",
 	"hard_tabs": true,
 	"tab_size": 4,
-	"agent_servers": {
-		"codex-acp": {
-			"type": "registry"
-		},
-		"claude-acp": {
-			"default_config_options": {
-    "ultracode": false
-   },
-   "type": "registry"
-		}
-	},
 	"ui_font_size": 14.0,
 	"buffer_font_size": 13.0,
 	"theme": {
