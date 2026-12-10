@@ -226,24 +226,34 @@ vim.diagnostic.config({
 	},
 	severity_sort = true,
 	update_in_insert = false,
+	jump = {
+		on_jump = function(diagnostic, bufnr)
+			if not diagnostic then
+				return
+			end
+			vim.diagnostic.open_float({
+				bufnr = bufnr,
+				scope = "cursor",
+				focus = false,
+			})
+		end,
+	},
 })
 
 vim.keymap.set("n", "<space>e", vim.diagnostic.open_float)
 vim.keymap.set("n", "[d", function()
-	vim.diagnostic.jump({ count = -1, float = true })
+	vim.diagnostic.jump({ count = -1 })
 end)
 vim.keymap.set("n", "]d", function()
-	vim.diagnostic.jump({ count = 1, float = true })
+	vim.diagnostic.jump({ count = 1 })
 end)
 vim.keymap.set("n", "<space>q", vim.diagnostic.setloclist)
 
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
 	callback = function(ev)
-		vim.bo[ev.buf].omnifunc = "v:lua.vim.lsp.omnifunc"
-
 		local map = function(keys, func, desc)
-			vim.keymap.set("n", keys, func, { buffer = ev.buf, desc = "LSP: " .. desc })
+			vim.keymap.set("n", keys, func, { buf = ev.buf, desc = "LSP: " .. desc })
 		end
 
 		map("gd", require("telescope.builtin").lsp_definitions, "[G]oto [D]efinition")
@@ -271,17 +281,17 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			local hl_group = vim.api.nvim_create_augroup("UserLspHighlight_" .. ev.buf, { clear = true })
 			vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
 				group = hl_group,
-				buffer = ev.buf,
+				buf = ev.buf,
 				callback = vim.lsp.buf.document_highlight,
 			})
 			vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
 				group = hl_group,
-				buffer = ev.buf,
+				buf = ev.buf,
 				callback = vim.lsp.buf.clear_references,
 			})
 			vim.api.nvim_create_autocmd("LspDetach", {
 				group = hl_group,
-				buffer = ev.buf,
+				buf = ev.buf,
 				callback = function(detach_ev)
 					for _, other in ipairs(vim.lsp.get_clients({ bufnr = detach_ev.buf })) do
 						if other.id ~= detach_ev.data.client_id and other:supports_method("textDocument/documentHighlight", detach_ev.buf) then
@@ -289,7 +299,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 						end
 					end
 					vim.lsp.buf.clear_references()
-					vim.api.nvim_clear_autocmds({ group = hl_group, buffer = detach_ev.buf })
+					vim.api.nvim_clear_autocmds({ group = hl_group, buf = detach_ev.buf })
 				end,
 			})
 		end
