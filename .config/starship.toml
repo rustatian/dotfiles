@@ -24,7 +24,6 @@ threshold = -1
 symbol = ' '
 style = 'bold dimmed green'
 
-
 [gcloud]
 format = '[$symbol$active]($style) '
 style = 'bold yellow'
