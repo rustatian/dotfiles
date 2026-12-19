@@ -21,13 +21,12 @@ vim.o.background = "dark"
 vim.cmd("colorscheme gruvbox")
 
 require("nvim-navic").setup({
+	highlight = true,
+	click = true,
 	lsp = {
 		auto_attach = true,
 		preference = { "gopls", "ty", "ts_ls", "yamlls", "clangd", "rust_analyzer" },
 	},
 })
 
-require("barbecue").setup({
-	theme = "auto",
-	attach_navic = false,
-})
+require("custom.winbar").setup()
