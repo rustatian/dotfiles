@@ -154,7 +154,7 @@ vim.lsp.config("ty", {
 
 vim.lsp.config("intelephense", {
 	init_options = {
-		globalStoragePath = os.getenv("HOME") .. "/.local/share/intelephense",
+		globalStoragePath = vim.env.HOME .. "/.local/share/intelephense",
 	},
 })
 
