@@ -1,5 +1,5 @@
 require("nvim-treesitter").setup({
-	install_dir = os.getenv("HOME") .. "/.config/treesitter",
+	install_dir = vim.env.HOME .. "/.config/treesitter",
 })
 
 local parsers = {
@@ -26,7 +26,13 @@ local parsers = {
 	"zig",
 }
 
-require("nvim-treesitter").install(parsers)
+local installed = require("nvim-treesitter").get_installed("parsers")
+local missing = vim.tbl_filter(function(lang)
+	return not vim.list_contains(installed, lang)
+end, parsers)
+if #missing > 0 then
+	require("nvim-treesitter").install(missing)
+end
 
 vim.api.nvim_create_autocmd("FileType", {
 	group = vim.api.nvim_create_augroup("TreesitterStart", { clear = true }),
@@ -36,7 +42,7 @@ vim.api.nvim_create_autocmd("FileType", {
 			return
 		end
 		if pcall(vim.treesitter.start, ev.buf, lang) and vim.treesitter.query.get(lang, "indents") then
-			vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+			vim.bo[ev.buf].indentexpr = require("nvim-treesitter").indentexpr
 		end
 	end,
 })

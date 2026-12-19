@@ -1,3 +1,5 @@
+vim.loader.enable()
+
 local set = vim.opt
 
 -- Use the Neovim Python 3.13 venv when present on this host.
@@ -27,10 +29,17 @@ vim.o.smartcase = true
 
 -- decrease update time
 vim.o.updatetime = 250
-vim.wo.signcolumn = "yes"
+vim.o.signcolumn = "yes"
 
 -- fold text
-vim.o.fillchars = [[eob: ,fold: ,foldopen:,foldsep: ,foldclose:,vert:│]]
+vim.o.fillchars = {
+	eob = " ",
+	fold = " ",
+	foldopen = "",
+	foldsep = " ",
+	foldclose = "",
+	vert = "│",
+}
 vim.o.foldenable = true
 vim.o.foldtext = ""
 vim.o.foldcolumn = "0" -- '0' is not bad
@@ -42,9 +51,6 @@ set.termguicolors = true
 
 -- Preview substitutions live, as you type!
 set.inccommand = "split"
-
--- Disable zig.vim format-on-save so conform.nvim formats Zig files once via zls.
-vim.g.zig_fmt_autosave = 0
 
 -- splits
 set.splitright = true
@@ -128,37 +134,4 @@ set.shiftwidth = 4
 set.expandtab = false
 set.breakindent = true
 
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.uv.fs_stat(lazypath) then
-	local lazyrepo = "https://github.com/folke/lazy.nvim.git"
-	local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
-	if vim.v.shell_error ~= 0 then
-		vim.api.nvim_echo({
-			{ "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-			{ out, "WarningMsg" },
-			{ "\nPress any key to exit..." },
-		}, true, {})
-		vim.fn.getchar()
-		os.exit(1)
-	end
-end
-
-set.rtp:prepend(lazypath)
-
-require("lazy").setup("custom.plugins", {
-	ui = {
-		icons = {
-			cmd = "⌘",
-			config = "🛠",
-			event = "📅",
-			ft = "📂",
-			init = "⚙",
-			keys = "🗝",
-			plugin = "🔌",
-			runtime = "💻",
-			source = "📄",
-			start = "🚀",
-			task = "📌",
-		},
-	},
-})
+require("custom.plugins").setup()
