@@ -283,11 +283,6 @@
 		}
 	},
 	"lsp": {
-		"clangd": {
-			"binary": {
-				"path": "/usr/bin/clangd"
-			}
-		},
 		"json-language-server": {
 			"settings": {
 				"json": {
