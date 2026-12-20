@@ -16,6 +16,17 @@ require("gruvbox").setup({
 	contrast = "hard", -- "hard", "soft", or "" (medium contrast)
 	dim_inactive = false,
 	transparent_mode = false,
+	overrides = {
+		SignColumn = { bg = "NONE" },
+		FoldColumn = { bg = "NONE" },
+		GruvboxRedSign = { bg = "NONE" },
+		GruvboxGreenSign = { bg = "NONE" },
+		GruvboxYellowSign = { bg = "NONE" },
+		GruvboxBlueSign = { bg = "NONE" },
+		GruvboxPurpleSign = { bg = "NONE" },
+		GruvboxAquaSign = { bg = "NONE" },
+		GruvboxOrangeSign = { bg = "NONE" },
+	},
 })
 vim.o.background = "dark"
 vim.cmd("colorscheme gruvbox")
