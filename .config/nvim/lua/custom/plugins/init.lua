@@ -2,7 +2,7 @@ local M = {}
 
 local specs = {
 	-- Eager plugins (dependencies listed before dependents).
-	"https://github.com/ellisonleao/gruvbox.nvim",
+	"https://github.com/navarasu/onedark.nvim",
 	{ src = "https://github.com/nvim-mini/mini.nvim", version = vim.version.range("*") },
 	"https://github.com/nvim-lua/plenary.nvim",
 	"https://github.com/kevinhwang91/promise-async",
