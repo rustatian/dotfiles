@@ -1,53 +1,71 @@
-local capabilities = vim.lsp.protocol.make_client_capabilities()
-capabilities = vim.tbl_deep_extend("force", capabilities, require("blink.cmp").get_lsp_capabilities({}, false))
-capabilities = vim.tbl_deep_extend("force", capabilities, {
-	textDocument = {
-		completion = {
-			completionItem = {
-				snippetSupport = true,
-				resolveSupport = {
-					properties = {
-						"documentation",
-						"detail",
-						"additionalTextEdits",
-					},
-				},
+local servers = {
+	"bashls",
+	"buf_ls",
+	"clangd",
+	"docker_compose_language_service",
+	"dockerls",
+	"fish_lsp",
+	"gh_actions_ls",
+	"gitlab_ci_ls",
+	"golangci_lint_ls",
+	"gopls",
+	"helm_ls",
+	"html",
+	"hyprls",
+	"intelephense",
+	"jqls",
+	"jsonls",
+	"lua_ls",
+	"marksman",
+	"ruff",
+	"rust_analyzer",
+	"sqlls",
+	"stylelint_lsp",
+	"systemd_lsp",
+	"terraformls",
+	"ts_ls",
+	"ty",
+	"yamlls",
+	"zls",
+}
+
+local mason_exclude = {
+	stylelint_lsp = true,
+	ty = true,
+}
+
+local mason_ok, mason = pcall(require, "mason")
+if mason_ok then
+	mason.setup({
+		ui = {
+			icons = {
+				package_installed = "✓",
+				package_pending = "➜",
+				package_uninstalled = "✗",
 			},
 		},
-		foldingRange = {
-			dynamicRegistration = false,
-			lineFoldingOnly = true,
-		},
-	},
-})
+	})
+
+	require("mason-lspconfig").setup({
+		ensure_installed = vim.tbl_filter(function(name)
+			return not mason_exclude[name]
+		end, servers),
+		automatic_enable = false,
+	})
+end
 
 vim.lsp.config("*", {
-	capabilities = capabilities,
+	capabilities = require("blink.cmp").get_lsp_capabilities(),
 })
 
 vim.lsp.config("rust_analyzer", {
 	settings = {
 		["rust-analyzer"] = {
-			diagnostics = {
-				enable = true,
-			},
-			checkOnSave = true,
 			imports = {
 				granularity = {
 					group = "module",
 				},
 				prefix = "self",
-			},
-			cargo = {
-				buildScripts = {
-					enable = true,
-				},
-			},
-			procMacro = {
-				enable = true,
-			},
-			experimental = {
-				serverStatusNotification = true,
 			},
 		},
 	},
@@ -57,28 +75,15 @@ vim.lsp.config("buf_ls", {
 	cmd = { "buf", "lsp", "serve", "--timeout=0", "--log-format=text" },
 })
 
-vim.lsp.config("golangci_lint_ls", {
-	init_options = {
-		command = { "golangci-lint", "run", "--output.json.path=stdout", "--show-stats=false" },
-	},
-})
-
 vim.lsp.config("gopls", {
 	settings = {
 		gopls = {
 			usePlaceholders = true,
-			completeUnimported = true,
-			semanticTokens = true,
 			buildFlags = { "-tags=debug" },
 			analyses = {
-				unusedparams = true,
 				shadow = true,
-				nilness = true,
-				unusedwrite = true,
-				useany = true,
 			},
 			staticcheck = true,
-			experimentalPostfixCompletions = true,
 			gofumpt = true,
 			hints = {
 				parameterNames = true,
@@ -105,9 +110,6 @@ vim.lsp.config("clangd", {
 	},
 	flags = {
 		debounce_text_changes = 200,
-	},
-	settings = {
-		clangd = {},
 	},
 	init_options = {
 		clangdFileStatus = true,
@@ -174,36 +176,7 @@ vim.lsp.config("yamlls", {
 	},
 })
 
-vim.lsp.enable({
-	"bashls",
-	"buf_ls",
-	"clangd",
-	"docker_compose_language_service",
-	"dockerls",
-	"fish_lsp",
-	"gh_actions_ls",
-	"gitlab_ci_ls",
-	"golangci_lint_ls",
-	"gopls",
-	"helm_ls",
-	"html",
-	"hyprls",
-	"intelephense",
-	"jqls",
-	"jsonls",
-	"lua_ls",
-	"marksman",
-	"ruff",
-	"rust_analyzer",
-	"sqlls",
-	"stylelint_lsp",
-	"systemd_lsp",
-	"terraformls",
-	"ts_ls",
-	"ty",
-	"yamlls",
-	"zls",
-})
+vim.lsp.enable(servers)
 
 -- Diagnostic configuration
 vim.diagnostic.config({
@@ -225,7 +198,6 @@ vim.diagnostic.config({
 		source = true,
 	},
 	severity_sort = true,
-	update_in_insert = false,
 	jump = {
 		on_jump = function(diagnostic, bufnr)
 			if not diagnostic then
@@ -240,33 +212,27 @@ vim.diagnostic.config({
 	},
 })
 
-vim.keymap.set("n", "<space>e", vim.diagnostic.open_float)
-vim.keymap.set("n", "[d", function()
-	vim.diagnostic.jump({ count = -1 })
-end)
-vim.keymap.set("n", "]d", function()
-	vim.diagnostic.jump({ count = 1 })
-end)
-vim.keymap.set("n", "<space>q", vim.diagnostic.setloclist)
+vim.keymap.set("n", "<space>e", vim.diagnostic.open_float, { desc = "Show diagnostic float" })
+vim.keymap.set("n", "<space>q", vim.diagnostic.setloclist, { desc = "Open diagnostic loclist" })
 
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
 	callback = function(ev)
+		local fzf = require("fzf-lua")
 		local map = function(keys, func, desc)
 			vim.keymap.set("n", keys, func, { buf = ev.buf, desc = "LSP: " .. desc })
 		end
 
-		map("gd", require("telescope.builtin").lsp_definitions, "[G]oto [D]efinition")
-		map("gr", require("telescope.builtin").lsp_references, "[G]oto [R]eferences")
-		map("gI", require("telescope.builtin").lsp_implementations, "[G]oto [I]mplementation")
-		map("<leader>D", require("telescope.builtin").lsp_type_definitions, "Type [D]efinition")
-		map("<leader>ss", require("telescope.builtin").lsp_document_symbols, "[S]earch Document [S]ymbols")
-		map("<leader>ws", require("telescope.builtin").lsp_dynamic_workspace_symbols, "[W]orkspace [S]ymbols")
-		map("<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame")
-		map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction")
-		map("K", vim.lsp.buf.hover, "Hover Documentation")
-		map("gD", vim.lsp.buf.declaration, "[G]oto [D]eclaration")
-		map("<C-k>", vim.lsp.buf.signature_help, "Signature [H]elp")
+		map("gd", fzf.lsp_definitions, "Goto Definition")
+		map("gr", fzf.lsp_references, "Goto References")
+		map("gI", fzf.lsp_implementations, "Goto Implementation")
+		map("<leader>D", fzf.lsp_typedefs, "Type Definition")
+		map("<leader>ss", fzf.lsp_document_symbols, "Search Document Symbols")
+		map("<leader>ws", fzf.lsp_live_workspace_symbols, "Workspace Symbols")
+		map("<leader>rn", vim.lsp.buf.rename, "Rename")
+		map("<leader>ca", vim.lsp.buf.code_action, "Code Action")
+		map("gD", vim.lsp.buf.declaration, "Goto Declaration")
+		map("<C-k>", vim.lsp.buf.signature_help, "Signature Help")
 
 		local client = vim.lsp.get_client_by_id(ev.data.client_id)
 		if not client then

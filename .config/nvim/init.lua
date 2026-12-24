@@ -1,7 +1,5 @@
 vim.loader.enable()
 
-local set = vim.opt
-
 -- Use the Neovim Python 3.13 venv when present on this host.
 local venv_python = vim.fn.stdpath("config") .. "/.venv/bin/python"
 if vim.uv.fs_stat(venv_python) then
@@ -16,8 +14,7 @@ vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 vim.g.loaded_nvim_dir_plugin = 1
 
--- Set highlight on search, but clear on pressing <Esc> in normal mode
-set.hlsearch = true
+-- Clear search highlights on pressing <Esc> in normal mode.
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 
 -- save undo history
@@ -40,30 +37,21 @@ vim.o.fillchars = {
 	foldclose = "",
 	vert = "│",
 }
-vim.o.foldenable = true
+vim.o.foldmethod = "indent"
 vim.o.foldtext = ""
-vim.o.foldcolumn = "0" -- '0' is not bad
-vim.o.foldlevel = 99 -- Using ufo provider need a large value, feel free to decrease the value
+vim.o.foldlevel = 99
 vim.o.foldlevelstart = 99
 
--- set termguicolors to enable highlight groups
-set.termguicolors = true
-
 -- Preview substitutions live, as you type!
-set.inccommand = "split"
+vim.o.inccommand = "split"
 
 -- splits
-set.splitright = true
-set.splitbelow = true
+vim.o.splitright = true
+vim.o.splitbelow = true
 
--- set how neovim will display the following chars
-set.list = true
--- set.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
-set.listchars = set.listchars + "space:·"
-
-set.mouse = "a"
-set.number = true
-set.relativenumber = true
+vim.o.mouse = "a"
+vim.o.number = true
+vim.o.relativenumber = true
 
 -- Use OSC 52 copy with local register paste on headless Linux.
 if
@@ -99,39 +87,40 @@ then
 		},
 	}
 end
-set.clipboard = "unnamedplus"
+vim.o.clipboard = "unnamedplus"
 
-set.showmatch = true
-set.cursorline = true
+vim.o.showmatch = true
+vim.o.cursorline = true
 
-local group = vim.api.nvim_create_augroup("CursorLineControl", { clear = true })
-local set_cursorline = function(event, value, pattern)
-	vim.api.nvim_create_autocmd(event, {
-		group = group,
-		pattern = pattern,
-		callback = function()
-			vim.opt_local.cursorline = value
-		end,
-	})
-end
-set_cursorline("WinLeave", false)
-set_cursorline("WinEnter", true)
-set_cursorline("FileType", false, "TelescopePrompt")
+local cursorline_group = vim.api.nvim_create_augroup("CursorLineControl", { clear = true })
+vim.api.nvim_create_autocmd("WinLeave", {
+	group = cursorline_group,
+	callback = function()
+		vim.opt_local.cursorline = false
+	end,
+})
+vim.api.nvim_create_autocmd("WinEnter", {
+	group = cursorline_group,
+	callback = function()
+		vim.opt_local.cursorline = vim.bo.buftype ~= "prompt" and vim.bo.buftype ~= "terminal"
+	end,
+})
+vim.api.nvim_create_autocmd("TermOpen", {
+	group = cursorline_group,
+	callback = function()
+		vim.opt_local.cursorline = false
+	end,
+})
 
--- Delete built-in global LSP keymaps that conflict with Telescope mappings.
-for _, key in ipairs({ "grn", "gra", "grr", "gri", "grt", "grx" }) do
-	pcall(vim.keymap.del, "n", key)
-end
+-- Delete built-in global LSP keymaps that conflict with the gr mapping.
+pcall(vim.keymap.del, "n", { "grn", "gra", "grr", "gri", "grt", "grx" })
 pcall(vim.keymap.del, "x", "gra")
 
 ----------
 -- TABS --
 ----------
-set.autoindent = true
-set.wrap = true
-set.tabstop = 4
-set.shiftwidth = 4
-set.expandtab = false
-set.breakindent = true
+vim.o.tabstop = 4
+vim.o.shiftwidth = 4
+vim.o.breakindent = true
 
 require("custom.plugins").setup()

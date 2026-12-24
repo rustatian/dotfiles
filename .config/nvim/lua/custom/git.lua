@@ -7,38 +7,14 @@ function M.setup()
 			change = { text = "~" },
 			delete = { text = "_" },
 			topdelete = { text = "‾" },
-			changedelete = { text = "~" },
-			untracked = { text = "┆" },
-		},
-		signcolumn = true,
-		numhl = false,
-		linehl = false,
-		word_diff = false,
-		watch_gitdir = {
-			follow_files = true,
 		},
 		attach_to_untracked = true,
-		current_line_blame = false,
-		current_line_blame_opts = {
-			virt_text = true,
-			virt_text_pos = "eol",
-			delay = 1000,
-			ignore_whitespace = false,
-		},
 		current_line_blame_formatter = "<author>, <author_time:%Y-%m-%d> - <summary>",
-		sign_priority = 6,
-		update_debounce = 100,
-		status_formatter = nil,
-		max_file_length = 40000,
 		preview_config = {
 			border = "single",
-			style = "minimal",
-			relative = "cursor",
-			row = 0,
-			col = 1,
 		},
 		on_attach = function(bufnr)
-			local gs = package.loaded.gitsigns
+			local gs = require("gitsigns")
 
 			local function map(mode, l, r, opts)
 				opts = opts or {}
@@ -80,11 +56,11 @@ function M.setup()
 			map("n", "<leader>hd", gs.diffthis, { desc = "Diff this" })
 			map("n", "<leader>hD", function()
 				gs.diffthis("~")
-			end, { desc = "Diff this (cached)" })
+			end, { desc = "Diff this (~)" })
 			map("n", "<leader>td", gs.preview_hunk_inline, { desc = "Preview hunk inline" })
 
 			-- Text object
-			map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>")
+			map({ "o", "x" }, "ih", gs.select_hunk, { desc = "Select hunk" })
 		end,
 	})
 end

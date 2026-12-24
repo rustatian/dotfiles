@@ -12,7 +12,7 @@ function M.render()
 	local icon, hl = require("mini.icons").get("file", vim.fn.fnamemodify(name, ":t"))
 	if icon and icon ~= "" then
 		if hl and hl ~= "" then
-			parts[#parts + 1] = "%#" .. hl .. "#" .. icon .. "%#WinBar# "
+			parts[#parts + 1] = "%#" .. hl .. "#" .. icon .. "%* "
 		else
 			parts[#parts + 1] = icon .. " "
 		end

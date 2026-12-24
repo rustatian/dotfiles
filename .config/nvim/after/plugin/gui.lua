@@ -1,13 +1,7 @@
 require("onedark").setup({
 	style = "darker",
-	transparent = false,
-	term_colors = true,
 	code_style = {
 		comments = "none",
-		keywords = "none",
-		functions = "none",
-		strings = "none",
-		variables = "none",
 	},
 	highlights = {
 		SignColumn = { bg = "NONE" },

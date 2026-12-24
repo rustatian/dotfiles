@@ -18,48 +18,12 @@ function M.setup()
 	require("mason-nvim-dap").setup({
 		ensure_installed = { "python", "delve", "codelldb", "cppdbg", "bash" },
 		automatic_installation = true,
-		handlers = {
-			function(config)
-				require("mason-nvim-dap").default_setup(config)
-			end,
-
-			codelldb = function(config)
-				config.adapters = {
-					type = "executable",
-					command = vim.fn.stdpath("data") .. "/mason/bin/codelldb",
-				}
-				require("mason-nvim-dap").default_setup(config)
-			end,
-
-			cppdbg = function(config)
-				config.adapters = {
-					id = "cppdbg",
-					type = "executable",
-					command = vim.fn.stdpath("data") .. "/mason/bin/OpenDebugAD7",
-				}
-				require("mason-nvim-dap").default_setup(config)
-			end,
-
-			bash = function(config)
-				config.adapters = {
-					type = "executable",
-					command = vim.fn.stdpath("data") .. "/mason/bin/bash-debug-adapter",
-				}
-				require("mason-nvim-dap").default_setup(config)
-			end,
-		},
+		handlers = {},
 	})
 
 	dapui.setup()
 
-	require("nvim-dap-virtual-text").setup({
-		enabled = true,
-		highlight_changed_variables = true,
-		highlight_new_as_changed = false,
-		show_stop_reason = true,
-		commented = false,
-		virt_text_pos = "inline",
-	})
+	require("nvim-dap-virtual-text").setup({})
 
 	local nvimtree_was_open = false
 

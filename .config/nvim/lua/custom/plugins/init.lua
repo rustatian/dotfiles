@@ -1,19 +1,15 @@
 local M = {}
 
-local specs = {
+local eager_specs = {
 	-- Eager plugins (dependencies listed before dependents).
 	"https://github.com/navarasu/onedark.nvim",
 	{ src = "https://github.com/nvim-mini/mini.nvim", version = vim.version.range("*") },
-	"https://github.com/nvim-lua/plenary.nvim",
-	"https://github.com/kevinhwang91/promise-async",
-	"https://github.com/kevinhwang91/nvim-ufo",
 	"https://github.com/SmiteshP/nvim-navic",
 	"https://github.com/j-hui/fidget.nvim",
 	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
 	"https://github.com/nvim-treesitter/nvim-treesitter-context",
 	"https://github.com/stevearc/conform.nvim",
 	"https://github.com/rafamadriz/friendly-snippets",
-	{ src = "https://github.com/L3MON4D3/LuaSnip", version = vim.version.range("2.*") },
 	{ src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
 	-- Kept on rtp so blink.cmp can require lazydev.integrations.blink on any filetype.
 	"https://github.com/folke/lazydev.nvim",
@@ -21,27 +17,26 @@ local specs = {
 	"https://github.com/neovim/nvim-lspconfig",
 	"https://github.com/mason-org/mason-lspconfig.nvim",
 	"https://github.com/folke/trouble.nvim",
-	"https://github.com/nvimtools/none-ls.nvim",
-	"https://github.com/nvim-telescope/telescope-fzf-native.nvim",
-	"https://github.com/nvim-telescope/telescope-ui-select.nvim",
-	"https://github.com/nvim-telescope/telescope.nvim",
+	"https://github.com/mfussenegger/nvim-lint",
+	"https://github.com/ibhagwan/fzf-lua",
 	"https://github.com/nvim-tree/nvim-tree.lua",
 	"https://github.com/lukas-reineke/indent-blankline.nvim",
 	"https://github.com/tpope/vim-fugitive",
+}
 
-	-- Deferred plugins (loaded via augroup UserLazyPlugins or DAP keymaps).
-	{ src = "https://github.com/dchinmay2/clangd_extensions.nvim", data = { lazy = true } },
-	{ src = "https://github.com/folke/todo-comments.nvim", data = { lazy = true } },
-	{ src = "https://github.com/folke/which-key.nvim", data = { lazy = true } },
-	{ src = "https://github.com/windwp/nvim-autopairs", data = { lazy = true } },
-	{ src = "https://github.com/lewis6991/gitsigns.nvim", data = { lazy = true } },
-	{ src = "https://github.com/nvim-neotest/nvim-nio", data = { lazy = true } },
-	{ src = "https://github.com/mfussenegger/nvim-dap", data = { lazy = true } },
-	{ src = "https://github.com/rcarriga/nvim-dap-ui", data = { lazy = true } },
-	{ src = "https://github.com/theHamsta/nvim-dap-virtual-text", data = { lazy = true } },
-	{ src = "https://github.com/jay-babu/mason-nvim-dap.nvim", data = { lazy = true } },
-	{ src = "https://github.com/leoluz/nvim-dap-go", data = { lazy = true } },
-	{ src = "https://github.com/mfussenegger/nvim-dap-python", data = { lazy = true } },
+-- Deferred plugins (loaded via augroup UserLazyPlugins or DAP keymaps).
+local lazy_specs = {
+	"https://github.com/folke/todo-comments.nvim",
+	"https://github.com/folke/which-key.nvim",
+	"https://github.com/windwp/nvim-autopairs",
+	"https://github.com/lewis6991/gitsigns.nvim",
+	"https://github.com/nvim-neotest/nvim-nio",
+	"https://github.com/mfussenegger/nvim-dap",
+	"https://github.com/rcarriga/nvim-dap-ui",
+	"https://github.com/theHamsta/nvim-dap-virtual-text",
+	"https://github.com/jay-babu/mason-nvim-dap.nvim",
+	"https://github.com/leoluz/nvim-dap-go",
+	"https://github.com/mfussenegger/nvim-dap-python",
 }
 
 local function setup_pack_hooks()
@@ -49,13 +44,6 @@ local function setup_pack_hooks()
 		group = vim.api.nvim_create_augroup("UserPackHooks", { clear = true }),
 		callback = function(ev)
 			local name, kind = ev.data.spec.name, ev.data.kind
-
-			if name == "telescope-fzf-native.nvim" and (kind == "install" or kind == "update") then
-				local res = vim.system({ "make" }, { cwd = ev.data.path }):wait()
-				if res.code ~= 0 then
-					vim.notify("Failed to build telescope-fzf-native.nvim:\n" .. (res.stderr or ""), vim.log.levels.ERROR)
-				end
-			end
 
 			if name == "nvim-treesitter" and kind == "update" then
 				if not ev.data.active then
@@ -75,7 +63,8 @@ local function setup_pack_hooks()
 end
 
 local function setup_mini()
-	require("mini.icons").setup({
+	local mini_icons = require("mini.icons")
+	mini_icons.setup({
 		default = {
 			file = { glyph = "󰈤" },
 		},
@@ -87,31 +76,32 @@ local function setup_mini()
 			log = { glyph = "", hl = "MiniIconsGreen" },
 		},
 	})
-	MiniIcons.mock_nvim_web_devicons()
+	mini_icons.mock_nvim_web_devicons()
 
 	require("mini.ai").setup({ n_lines = 500 })
 	require("mini.surround").setup()
 
+	local mini_statusline = require("mini.statusline")
 	-- https://github.com/nvim-mini/mini.nvim/blob/main/readmes/mini-statusline.md
-	require("mini.statusline").setup({
+	mini_statusline.setup({
 		content = {
 			active = function()
-				local mode, mode_hl = MiniStatusline.section_mode({ trunc_width = 120 })
-				local git           = MiniStatusline.section_git({ trunc_width = 40 })
-				local diff          = MiniStatusline.section_diff({ trunc_width = 75 })
-				local diagnostics   = MiniStatusline.section_diagnostics({ trunc_width = 75 })
-				local lsp           = MiniStatusline.section_lsp({ trunc_width = 75 })
-				local filename      = MiniStatusline.section_filename({ trunc_width = 140 })
-				local fileinfo      = MiniStatusline.section_fileinfo({ trunc_width = 120 })
-				local location      = MiniStatusline.section_location({ trunc_width = 75 })
-				local search        = MiniStatusline.section_searchcount({ trunc_width = 75 })
+				local mode, mode_hl = mini_statusline.section_mode({ trunc_width = 120 })
+				local git           = mini_statusline.section_git({ trunc_width = 40 })
+				local diff          = mini_statusline.section_diff({ trunc_width = 75 })
+				local diagnostics   = mini_statusline.section_diagnostics({ trunc_width = 75 })
+				local lsp           = mini_statusline.section_lsp({ trunc_width = 75 })
+				local filename      = mini_statusline.section_filename({ trunc_width = 140 })
+				local fileinfo      = mini_statusline.section_fileinfo({ trunc_width = 120 })
+				local location      = mini_statusline.section_location({ trunc_width = 75 })
+				local search        = mini_statusline.section_searchcount({ trunc_width = 75 })
 
-				local icon = MiniIcons.get("file", vim.fn.expand("%:t")) or ""
+				local icon = mini_icons.get("file", vim.fn.expand("%:t")) or ""
 				if icon ~= "" then
 					filename = icon .. " " .. filename
 				end
 
-				return MiniStatusline.combine_groups({
+				return mini_statusline.combine_groups({
 					{ hl = mode_hl,                  strings = { mode } },
 					{ hl = "MiniStatuslineDevinfo",  strings = { git, diff, diagnostics, lsp } },
 					"%<",
@@ -126,26 +116,15 @@ local function setup_mini()
 end
 
 local function setup_ibl()
-	-- Link the group on each ColorScheme event because themes clear highlights.
-	local hooks = require("ibl.hooks")
-	hooks.register(hooks.type.HIGHLIGHT_SETUP, function()
-		vim.api.nvim_set_hl(0, "IndentBlanklineChar", { link = "Whitespace" })
-	end)
-
 	require("ibl").setup({
 		indent = {
-			highlight = {
-				"Whitespace",
-			},
+			highlight = { "Whitespace" },
 			char = "┊",
 		},
 		scope = {
 			show_start = false,
 			show_end = false,
-			char = "┊",
-			highlight = {
-				"IndentBlanklineChar",
-			},
+			highlight = { "Whitespace" },
 		},
 	})
 end
@@ -165,56 +144,24 @@ local function setup_lazy_plugins()
 		end,
 	})
 
-	vim.api.nvim_create_autocmd("FileType", {
-		group = group,
-		pattern = { "c", "cpp", "objc", "objcpp", "cuda" },
-		once = true,
-		callback = function()
-			vim.cmd.packadd("clangd_extensions.nvim")
-			require("clangd_extensions").setup({
-				inlay_hints = {
-					inline = false,
-				},
-				ast = {
-					role_icons = {
-						type = "",
-						declaration = "",
-						expression = "",
-						specifier = "",
-						statement = "",
-						["template argument"] = "",
-					},
-					kind_icons = {
-						Compound = "",
-						Recovery = "",
-						TranslationUnit = "",
-						PackExpansion = "",
-						TemplateTypeParm = "",
-						TemplateTemplateParm = "",
-						TemplateParamObject = "",
-					},
-				},
-			})
-		end,
-	})
-
 	vim.api.nvim_create_autocmd("VimEnter", {
 		group = group,
 		once = true,
 		callback = function()
 			vim.cmd.packadd("todo-comments.nvim")
-			require("todo-comments").setup({ signs = true })
+			require("todo-comments").setup()
 
 			vim.cmd.packadd("which-key.nvim")
-			require("which-key").setup()
-			require("which-key").add({
-				{ "<leader>c", group = "[C]ode" },
-				{ "<leader>d", group = "[D]ebug" },
-				{ "<leader>h", group = "[H]unk (Git)" },
-				{ "<leader>r", group = "[R]ename" },
-				{ "<leader>s", group = "[S]earch" },
-				{ "<leader>t", group = "[T]oggle" },
-				{ "<leader>w", group = "[W]orkspace" },
+			local wk = require("which-key")
+			wk.setup()
+			wk.add({
+				{ "<leader>c", group = "Code" },
+				{ "<leader>d", group = "Debug" },
+				{ "<leader>h", group = "Hunk (Git)" },
+				{ "<leader>r", group = "Rename" },
+				{ "<leader>s", group = "Search" },
+				{ "<leader>t", group = "Toggle" },
+				{ "<leader>w", group = "Workspace" },
 				{ "<leader>x", group = "Trouble" },
 			})
 		end,
@@ -225,7 +172,7 @@ local function setup_lazy_plugins()
 		once = true,
 		callback = function()
 			vim.cmd.packadd("nvim-autopairs")
-			require("nvim-autopairs").setup({})
+			require("nvim-autopairs").setup()
 		end,
 	})
 
@@ -275,27 +222,27 @@ local function setup_dap_keys()
 		end, { desc = desc })
 	end
 
-	map_dap("<leader>dc", function() require("dap").continue() end, "DAP: [D]ebug [C]ontinue/Start")
-	map_dap("<leader>dx", function() require("dap").terminate() end, "DAP: [D]ebug E[x]it/Terminate")
-	map_dap("<leader>dr", function() require("dap").repl.toggle() end, "DAP: [D]ebug [R]EPL Toggle")
-	map_dap("<leader>dl", function() require("dap").run_last() end, "DAP: [D]ebug Run [L]ast")
-	map_dap("<leader>db", function() require("dap").toggle_breakpoint() end, "DAP: [D]ebug [B]reakpoint Toggle")
-	map_dap("<leader>dB", function() require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: ")) end, "DAP: [D]ebug [B]reakpoint Conditional")
-	map_dap("<leader>dp", function() require("dap").set_breakpoint(nil, nil, vim.fn.input("Log point message: ")) end, "DAP: [D]ebug Log [P]oint")
-	map_dap("<leader>do", function() require("dap").step_over() end, "DAP: [D]ebug Step [O]ver")
-	map_dap("<leader>di", function() require("dap").step_into() end, "DAP: [D]ebug Step [I]nto")
-	map_dap("<leader>dO", function() require("dap").step_out() end, "DAP: [D]ebug Step [O]ut")
-	map_dap("<leader>du", function() require("dapui").toggle() end, "DAP: [D]ebug [U]I Toggle")
-	map_dap("<leader>de", function() require("dapui").eval() end, "DAP: [D]ebug [E]val Expression")
-	map_dap("<leader>dh", function() require("dap.ui.widgets").hover() end, "DAP: [D]ebug [H]over")
+	map_dap("<leader>dc", function() require("dap").continue() end, "DAP: Debug Continue/Start")
+	map_dap("<leader>dx", function() require("dap").terminate() end, "DAP: Debug Exit/Terminate")
+	map_dap("<leader>dr", function() require("dap").repl.toggle() end, "DAP: Debug REPL Toggle")
+	map_dap("<leader>dl", function() require("dap").run_last() end, "DAP: Debug Run Last")
+	map_dap("<leader>db", function() require("dap").toggle_breakpoint() end, "DAP: Debug Breakpoint Toggle")
+	map_dap("<leader>dB", function() require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: ")) end, "DAP: Debug Breakpoint Conditional")
+	map_dap("<leader>dp", function() require("dap").set_breakpoint(nil, nil, vim.fn.input("Log point message: ")) end, "DAP: Debug Log Point")
+	map_dap("<leader>do", function() require("dap").step_over() end, "DAP: Debug Step Over")
+	map_dap("<leader>di", function() require("dap").step_into() end, "DAP: Debug Step Into")
+	map_dap("<leader>dO", function() require("dap").step_out() end, "DAP: Debug Step Out")
+	map_dap("<leader>du", function() require("dapui").toggle() end, "DAP: Debug UI Toggle")
+	map_dap("<leader>de", function() require("dapui").eval() end, "DAP: Debug Eval Expression")
+	map_dap("<leader>dh", function() require("dap.ui.widgets").hover() end, "DAP: Debug Hover")
 	map_dap("<leader>df", function()
 		local widgets = require("dap.ui.widgets")
 		widgets.centered_float(widgets.frames)
-	end, "DAP: [D]ebug [F]rames")
+	end, "DAP: Debug Frames")
 	map_dap("<leader>ds", function()
 		local widgets = require("dap.ui.widgets")
 		widgets.centered_float(widgets.scopes)
-	end, "DAP: [D]ebug [S]copes")
+	end, "DAP: Debug Scopes")
 	map_dap("<leader>dt", function()
 		local ft = vim.bo.filetype
 		if ft == "go" then
@@ -305,7 +252,7 @@ local function setup_dap_keys()
 		else
 			vim.notify("Test debugging not supported for " .. ft, vim.log.levels.WARN)
 		end
-	end, "DAP: [D]ebug [T]est Nearest")
+	end, "DAP: Debug Test Nearest")
 	map_dap("<leader>dT", function()
 		local ft = vim.bo.filetype
 		if ft == "go" then
@@ -315,24 +262,14 @@ local function setup_dap_keys()
 		else
 			vim.notify("Test debugging not supported for " .. ft, vim.log.levels.WARN)
 		end
-	end, "DAP: [D]ebug [T]est Last/Class")
+	end, "DAP: Debug Test Last/Class")
 end
 
 function M.setup()
 	setup_pack_hooks()
 
-	vim.pack.add(specs, {
-		load = function(plug_data)
-			if plug_data.spec.data and plug_data.spec.data.lazy then
-				return
-			end
-			vim.cmd.packadd({
-				vim.fn.escape(plug_data.spec.name, " "),
-				bang = vim.v.vim_did_init == 0,
-				magic = { file = false },
-			})
-		end,
-	})
+	vim.pack.add(eager_specs)
+	vim.pack.add(lazy_specs, { load = function() end })
 
 	setup_mini()
 	setup_ibl()

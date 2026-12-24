@@ -16,7 +16,7 @@ Leader key: `;`
 | `<C-L>` | Next buffer |
 | `<C-H>` | Previous buffer |
 
-## Telescope (Search)
+## Search (fzf-lua)
 
 | Keybind | Action |
 |---------|--------|
