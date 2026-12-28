@@ -79,7 +79,7 @@
       "src": "https://github.com/mfussenegger/nvim-lint"
     },
     "nvim-lspconfig": {
-      "rev": "6658acf2ccc5234cc779207df69e0c82abb6b5f4",
+      "rev": "d74c816c4917a3b752adb68b24f82c3900088705",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-navic": {
@@ -91,16 +91,16 @@
       "src": "https://github.com/nvim-neotest/nvim-nio"
     },
     "nvim-tree.lua": {
-      "rev": "017a2e40d926b3a7f6683400696d53a0fdd23a54",
+      "rev": "db38ab66edea53ca56d85e462b661d889973d607",
       "src": "https://github.com/nvim-tree/nvim-tree.lua"
     },
     "nvim-treesitter": {
-      "rev": "ac130d8d0b6bbcd7e1bb77c350790739557b224b",
+      "rev": "8ba77e79d8d734ac2184bfee0aaff397d3eb7f49",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
     "nvim-treesitter-context": {
-      "rev": "020b45f4e7ae427bbd1f2379079c13b34319fd3b",
+      "rev": "31ec3ecf0e9b3b62d6e725e4aeba5c4d19699800",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-context"
     },
     "onedark.nvim": {
