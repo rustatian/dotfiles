@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jesseduffield/lazygit/master/schema/config.json
+
+gui:
+  nerdFontsVersion: "3"
+  filterMode: fuzzy
+  showNumstatInFilesView: true
+  showDivergenceFromBaseBranch: arrowAndNumber
+  showCommandLog: false
+  showRandomTip: false
+  darkTheme:
+    activeBorderColor:
+      - "#98c379"
+      - bold
+    inactiveBorderColor:
+      - "#5c6370"
+    searchingActiveBorderColor:
+      - "#56b6c2"
+      - bold
+    optionsTextColor:
+      - "#61afef"
+    selectedLineBgColor:
+      - "#3e4451"
+    unstagedChangesColor:
+      - "#e06c75"
+    defaultFgColor:
+      - "#abb2bf"
+
+git:
+  commit:
+    signOff: true
+  diffRenderers:
+    - name: difftastic
+      type: extDiff
+      command: difft --color=always --background={{colorScheme}} --context={{diffContext}} --width={{width}}
+    - name: builtin
+      type: builtin
+
+os:
+  editPreset: nvim-remote
+
+update:
+  method: never
+  days: 0
+
+customCommands:
+  - key: "V"
+    context: "localBranches"
+    description: "View GitHub PR for selected branch"
+    command: "gh pr view {{.SelectedLocalBranch.Name | quote}} --comments"
+    output: popup
+    outputTitle: "GitHub PR"
+  - key: "B"
+    context: "localBranches"
+    description: "Checkout a GitHub PR"
+    prompts:
+      - type: "menuFromCommand"
+        title: "Select GitHub PR to checkout"
+        key: "PR"
+        command: "gh pr list --limit 30"
+        filter: '^(?P<number>\d+)\t(?P<title>[^\t]+)\t(?P<branch>[^\t]+)'
+        valueFormat: "{{ .number }}"
+        labelFormat: "#{{ .number | green }} {{ .title }} ({{ .branch | cyan }})"
+    command: "gh pr checkout {{.Form.PR | quote}}"
+    loadingText: "Checking out PR..."
+    output: log
