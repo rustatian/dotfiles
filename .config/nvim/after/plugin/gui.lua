@@ -1,15 +1,16 @@
-require("onedark").setup({
-	style = "darker",
-	code_style = {
-		comments = "none",
+require("tokyonight").setup({
+	style = "night",
+	styles = {
+		comments = { italic = false },
+		keywords = { italic = false },
 	},
-	highlights = {
-		SignColumn = { bg = "NONE" },
-		FoldColumn = { bg = "NONE" },
-	},
+	on_highlights = function(hl, _c)
+		hl.SignColumn.bg = "NONE"
+		hl.FoldColumn.bg = "NONE"
+	end,
 })
 vim.o.background = "dark"
-require("onedark").load()
+vim.cmd.colorscheme("tokyonight-night")
 
 require("nvim-navic").setup({
 	highlight = true,
