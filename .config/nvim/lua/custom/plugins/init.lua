@@ -2,7 +2,7 @@ local M = {}
 
 local eager_specs = {
 	-- Eager plugins (dependencies listed before dependents).
-	"https://github.com/navarasu/onedark.nvim",
+	"https://github.com/folke/tokyonight.nvim",
 	{ src = "https://github.com/nvim-mini/mini.nvim", version = vim.version.range("*") },
 	"https://github.com/SmiteshP/nvim-navic",
 	"https://github.com/j-hui/fidget.nvim",
