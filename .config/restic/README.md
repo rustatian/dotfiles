@@ -4,16 +4,26 @@ Hourly `restic backup` + `forget` of `/home/valery` to `/mnt/NFSBackups/MegaArch
 
 ## NAS mount
 
-The repository is on the UniFi UNAS NFS share `10.0.0.249:/var/nfs/shared/NFSBackups`. Add the IP of this host to the NFS allow list of the share in UniFi Drive.
+The repository is on the UniFi UNAS NFS share `10.0.0.249:/NFSBackups`. UniFi OS exports `/var/nfs/shared` as the NFSv4 root, so NFSv4.1 uses `/NFSBackups` as the export path. Add the IP of this host to the NFS allow list of the share in UniFi Drive.
 
 Omarchy masks `NetworkManager-wait-online.service`, so a boot-time NFS mount starts before DHCP completes and fails. `x-systemd.automount` sets up the mount point at boot and mounts the share on first access:
 
 ```bash
-sudo pacman -S --needed restic
-printf '\n%s\n' '10.0.0.249:/var/nfs/shared/NFSBackups /mnt/NFSBackups nfs x-systemd.automount 0 0' | sudo tee -a /etc/fstab
+sudo pacman -S --needed restic nfs-utils
+sudo mkdir -p /mnt/NFSBackups
+printf '\n%s\n' '10.0.0.249:/NFSBackups /mnt/NFSBackups nfs vers=4.1,x-systemd.automount 0 0' | sudo tee -a /etc/fstab
 sudo systemctl daemon-reload
 sudo systemctl start mnt-NFSBackups.automount
 ```
+
+UniFi Drive sets the share root mode to `0770` with owner `988` and group `988`. Find the local group that owns GID `988` and add your user to that group:
+
+```bash
+getent group 988
+sudo usermod -aG <group-name> "$USER"
+```
+
+Log out and log back in (or reboot) so `systemd --user` loads group `988`. If `getent group 988` returns no entry, create the group with `sudo groupadd -g 988 unas-nfs` and add your user to `unas-nfs`.
 
 ## Installation
 
